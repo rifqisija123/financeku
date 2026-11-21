@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catat Keuangan - FinanceKu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+
+    <!-- Overlay untuk latar belakang saat sidebar mobile terbuka -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Container Utama Full Layar -->
+    <div class="app-container">
+
+        <!-- Bagian Header / Topbar Atas -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" aria-label="Buka Menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+
+                <div class="logo-box">◆</div>
+                <span class="logo-text">FINANCEKU</span>
+            </div>
+
+            <div class="topbar-center">
+                <h3 class="greeting">Hello, <span class="user-greeting-name">Mahasiswa</span></h3>
+                <form action="/catat-keuangan" method="get" class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" name="q" value="{{ cari }}" placeholder="Cari catatan keuangan...">
+                </form>
+            </div>
+
+            <div class="topbar-right">
+                <span class="notif-icon" title="Notifikasi">🔔</span>
+                <div class="user-profile">
+                    <div class="avatar">M</div>
+                    <div class="user-info">
+                        <span class="user-name">Mahasiswa</span>
+                        <span class="user-id">Bina Sarana Informatika</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Bagian Bawah Header: Sidebar + Area Konten -->
+        <div class="main-wrapper">
+
+            <!-- Sidebar Menu Kiri -->
+            <aside class="sidebar" id="appSidebar">
+                <div class="sidebar-header-mobile">
+                    <div class="brand-badge-mobile">
+                        <div class="logo-box">◆</div>
+                        <span class="logo-text">FINANCEKU</span>
+                    </div>
+                    <button type="button" class="sidebar-close-btn" onclick="toggleSidebar()" aria-label="Tutup Menu">&times;</button>
+                </div>
+
+                <!-- Daftar Menu Navigasi -->
+                <ul class="menu-list" id="sidebarMenu">
+                    <li class="menu-item">
+                        <a href="/dashboard" class="logout-link">
+                            <span class="menu-icon">🏠</span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="menu-item active">
+                        <a href="/catat-keuangan" class="logout-link">
+                            <span class="menu-icon">➕</span>
+                            <span class="menu-text">Catat Keuangan</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <span class="menu-icon">🏷️</span>
+                        <span class="menu-text">Kategori</span>
+                    </li>
+                    <li class="menu-item">
+                        <span class="menu-icon">🧮</span>
+                        <span class="menu-text">Hitung Anggaran</span>
+                    </li>
+                    <li class="menu-item">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-text">Laporan</span>
+                    </li>
+                </ul>
+
+                <!-- Menu Bagian Bawah Sidebar -->
+                <ul class="menu-list menu-bottom">
+                    <li class="menu-item">
+                        <a href="/logout" class="logout-link">
+                            <span class="menu-icon">🚪</span>
+                            <span class="menu-text">Log out</span>
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Area Konten Utama: Halaman Catat Keuangan -->
+            <main class="content-area">
+
+                <!-- Header Halaman & Tombol Tambah Catatan -->
+                <div class="page-header-bar">
+                    <div class="page-header-info">
+                        <h2 class="page-title">Catatan Keuangan Harian</h2>
+                        <p class="page-subtitle">Daftar lengkap riwayat uang masuk dan uang keluar setiap hari</p>
+                    </div>
+                    <button type="button" class="btn-add-record" onclick="bukaModalTambah()">
+                        <span class="btn-add-icon">＋</span>
+                        <span>Tambah Catatan Keuangan</span>
+                    </button>
+                </div>
+
+                <!-- 3 Kartu Ringkasan Mini -->
+                <div class="mini-summary-grid">
+                    <div class="mini-card">
+                        <div class="mini-card-icon bg-purple-soft">📋</div>
+                        <div class="mini-card-detail">
+                            <span class="mini-card-label">Total Catatan</span>
+                            <span class="mini-card-value">{{ jumlah_data }} Transaksi</span>
+                        </div>
+                    </div>
+                    <div class="mini-card">
+                        <div class="mini-card-icon bg-green-soft">⬆</div>
+                        <div class="mini-card-detail">
+                            <span class="mini-card-label">Total Uang Masuk</span>
+                            <span class="mini-card-value text-green">Rp {{ total_masuk }}</span>
+                        </div>
+                    </div>
+                    <div class="mini-card">
+                        <div class="mini-card-icon bg-red-soft">⬇</div>
+                        <div class="mini-card-detail">
+                            <span class="mini-card-label">Total Uang Keluar</span>
+                            <span class="mini-card-value text-red">Rp {{ total_keluar }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baris Filter Catatan Keuangan -->
+                <div class="filter-card">
+                    <form action="/catat-keuangan" method="get" class="filter-form">
+                        <div class="filter-group">
+                            <label for="filter_jenis">Filter Jenis Transaksi</label>
+                            <select name="jenis" id="filter_jenis" class="filter-select">
+                                <option value="Semua" {% if pilih_jenis == 'Semua' %}selected{% endif %}>Semua Jenis</option>
+                                {% for jns in jenis_transaksi %}
+                                <option value="{{ jns }}" {% if pilih_jenis == jns %}selected{% endif %}>{{ jns }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filter_kategori">Filter Kategori Keuangan</label>
+                            <select name="kategori" id="filter_kategori" class="filter-select">
+                                <option value="Semua" {% if pilih_kategori == 'Semua' %}selected{% endif %}>Semua Kategori</option>
+                                {% for kat in kategori_keuangan %}
+                                <option value="{{ kat }}" {% if pilih_kategori == kat %}selected{% endif %}>{{ kat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-group filter-search-group">
+                            <label for="filter_q">Cari Keterangan</label>
+                            <input type="text" name="q" id="filter_q" class="filter-input" value="{{ cari }}" placeholder="Ketik keterangan catatan...">
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="submit" class="btn-filter">Filter</button>
+                            <a href="/catat-keuangan" class="btn-reset-filter">Reset</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tabel Lengkap Seluruh Catatan Keuangan Harian -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3 class="table-card-title">Tabel Riwayat Catatan Keuangan Harian</h3>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="finance-table">
+                            <thead>
+                                <tr>
+                                    <th width="50">No</th>
+                                    <th width="135">Tanggal</th>
+                                    <th width="150">Jenis</th>
+                                    <th width="180">Kategori</th>
+                                    <th>Keterangan</th>
+                                    <th width="165" class="text-right">Nominal</th>
+                                    <th width="95" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if catatan_list|length > 0 %}
+                                    {% for item in catatan_list %}
+                                    <tr>
+                                        <td class="td-no">{{ loop.index }}</td>
+                                        <td class="td-date">📅 {{ item.tanggal }}</td>
+                                        <td>
+                                            {% if item.jenis == 'Pemasukan' %}
+                                            <span class="badge-jenis badge-masuk">⬆ Pemasukan</span>
+                                            {% else %}
+                                            <span class="badge-jenis badge-keluar">⬇ Pengeluaran</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge-kategori">{{ item.kategori }}</span>
+                                        </td>
+                                        <td class="td-ket">{{ item.keterangan }}</td>
+                                        <td class="td-nominal text-right {% if item.jenis == 'Pemasukan' %}text-green{% else %}text-red{% endif %}">
+                                            {% if item.jenis == 'Pemasukan' %}+ {% else %}- {% endif %}Rp {{ item.nominal }}
+                                        </td>
+                                        <td class="text-center">
+                                            <form action="/hapus-catatan/{{ item.indeks }}" method="post" style="display:inline;">
+                                                <button type="submit" class="btn-delete-row">Hapus</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="7" class="empty-table-row">
+                                            <div class="empty-state-box">
+                                                <span class="empty-icon">📂</span>
+                                                <p class="empty-title">Belum Ada Catatan Keuangan</p>
+                                                <p class="empty-desc">Klik tombol <b>+ Tambah Catatan Keuangan</b> di kanan atas untuk mulai mencatat uang masuk atau uang keluar.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================================
+         MODAL POPUP FORM TAMBAH CATATAN KEUANGAN HARIAN
+    ================================================================== -->
+    <div class="modal-backdrop" id="modalTambahCatatan">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title">Tambah Catatan Keuangan</h3>
+                    <p class="modal-subtitle">Catat transaksi uang masuk atau uang keluar harian Anda</p>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="tutupModalTambah()">&times;</button>
+            </div>
+
+            <form action="/tambah-catatan" method="post" class="modal-form">
+
+                <!-- Pilihan Jenis Transaksi -->
+                <div class="modal-form-group">
+                    <label class="modal-label">Jenis Transaksi</label>
+                    <div class="jenis-radio-group">
+                        <label class="jenis-radio-card radio-masuk">
+                            <input type="radio" name="jenis" value="Pemasukan" required>
+                            <span class="radio-card-content">
+                                <span class="radio-icon">⬆</span>
+                                <span>Uang Masuk (Pemasukan)</span>
+                            </span>
+                        </label>
+                        <label class="jenis-radio-card radio-keluar">
+                            <input type="radio" name="jenis" value="Pengeluaran" checked required>
+                            <span class="radio-card-content">
+                                <span class="radio-icon">⬇</span>
+                                <span>Uang Keluar (Pengeluaran)</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Tanggal & Kategori -->
+                <div class="modal-form-row">
+                    <div class="modal-form-group">
+                        <label for="input_tanggal" class="modal-label">Tanggal</label>
+                        <input type="date" id="input_tanggal" name="tanggal" class="modal-input" required>
+                    </div>
+
+                    <div class="modal-form-group">
+                        <label for="input_kategori" class="modal-label">Kategori</label>
+                        <select id="input_kategori" name="kategori" class="modal-select" required>
+                            {% for kat in kategori_keuangan %}
+                            <option value="{{ kat }}">{{ kat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Nominal -->
+                <div class="modal-form-group">
+                    <label for="input_nominal" class="modal-label">Nominal Uang (Rp)</label>
+                    <div class="nominal-input-wrapper">
+                        <span class="nominal-prefix">Rp</span>
+                        <input type="number" id="input_nominal" name="nominal" class="modal-input nominal-field" min="1" placeholder="Contoh: 25000" required>
+                    </div>
+                </div>
+
+                <!-- Keterangan -->
+                <div class="modal-form-group">
+                    <label for="input_keterangan" class="modal-label">Keterangan Catatan</label>
+                    <input type="text" id="input_keterangan" name="keterangan" class="modal-input" placeholder="Contoh: Makan siang / Uang saku" required>
+                </div>
+
+                <!-- Tombol Simpan & Batal -->
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" onclick="tutupModalTambah()">Batal</button>
+                    <button type="submit" class="btn-modal-save">Simpan Catatan</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="../static/script.js"></script>
+</body>
+</html>

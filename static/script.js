@@ -11,28 +11,26 @@ function toggleSidebar() {
     }
 }
 
-// Fungsi interaktif untuk memilih menu sidebar aktif
-function pilihMenu(elemenYangDiklik) {
-    // Ambil semua item menu di sidebar
-    var semuaMenu = document.querySelectorAll('.menu-item');
-
-    // Hapus class 'active' dari semua menu
-    for (var i = 0; i < semuaMenu.length; i++) {
-        semuaMenu[i].classList.remove('active');
-    }
-
-    // Tambahkan class 'active' ke menu yang baru diklik
-    elemenYangDiklik.classList.add('active');
-
-    // Jika sedang di layar mobile/tablet (lebar <= 860px), tutup sidebar secara otomatis setelah menu diklik
-    if (window.innerWidth <= 860) {
-        var sidebar = document.getElementById('appSidebar');
-        var overlay = document.getElementById('sidebarOverlay');
-        if (sidebar && sidebar.classList.contains('open')) {
-            sidebar.classList.remove('open');
-        }
-        if (overlay && overlay.classList.contains('active')) {
-            overlay.classList.remove('active');
-        }
+// Fungsi untuk membuka Modal Form Tambah Catatan Keuangan
+function bukaModalTambah() {
+    var modal = document.getElementById('modalTambahCatatan');
+    if (modal) {
+        modal.classList.add('show');
     }
 }
+
+// Fungsi untuk menutup Modal Form Tambah Catatan Keuangan
+function tutupModalTambah() {
+    var modal = document.getElementById('modalTambahCatatan');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+}
+
+// Menutup modal jika user klik area gelap di luar kotak form
+window.addEventListener('click', function(event) {
+    var modal = document.getElementById('modalTambahCatatan');
+    if (modal && event.target === modal) {
+        modal.classList.remove('show');
+    }
+});
