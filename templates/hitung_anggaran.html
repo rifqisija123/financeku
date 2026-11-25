@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hitung Anggaran - FinanceKu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+
+    <!-- Overlay untuk latar belakang saat sidebar mobile terbuka -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Container Utama Full Layar -->
+    <div class="app-container">
+
+        <!-- Bagian Header / Topbar Atas -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" aria-label="Buka Menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+
+                <div class="logo-box">◆</div>
+                <span class="logo-text">FINANCEKU</span>
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-profile">
+                    <div class="avatar">M</div>
+                    <div class="user-info">
+                        <span class="user-name">Mahasiswa</span>
+                        <span class="user-id">Bina Sarana Informatika</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Bagian Bawah Header: Sidebar + Area Konten -->
+        <div class="main-wrapper">
+
+            <!-- Sidebar Menu Kiri -->
+            <aside class="sidebar" id="appSidebar">
+                <div class="sidebar-header-mobile">
+                    <div class="brand-badge-mobile">
+                        <div class="logo-box">◆</div>
+                        <span class="logo-text">FINANCEKU</span>
+                    </div>
+                    <button type="button" class="sidebar-close-btn" onclick="toggleSidebar()" aria-label="Tutup Menu">&times;</button>
+                </div>
+
+                <!-- Daftar Menu Navigasi -->
+                <ul class="menu-list" id="sidebarMenu">
+                    <li class="menu-item">
+                        <a href="/dashboard" class="logout-link">
+                            <span class="menu-icon">🏠</span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/catat-keuangan" class="logout-link">
+                            <span class="menu-icon">➕</span>
+                            <span class="menu-text">Catat Keuangan</span>
+                        </a>
+                    </li>
+                    <li class="menu-item active">
+                        <a href="/hitung-anggaran" class="logout-link">
+                            <span class="menu-icon">🧮</span>
+                            <span class="menu-text">Hitung Anggaran</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-text">Laporan</span>
+                    </li>
+                </ul>
+
+                <!-- Menu Bagian Bawah Sidebar -->
+                <ul class="menu-list menu-bottom">
+                    <li class="menu-item">
+                        <a href="/logout" class="logout-link">
+                            <span class="menu-icon">🚪</span>
+                            <span class="menu-text">Log out</span>
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Area Konten Utama: Halaman Hitung Anggaran -->
+            <main class="content-area">
+
+                <!-- Header Halaman -->
+                <div class="page-header-bar">
+                    <div class="page-header-info">
+                        <h2 class="page-title">Simulasi Hitung Anggaran</h2>
+                        <p class="page-subtitle">Hitung batas maksimal pengeluaran harian, pembagian rumus 50/30/20, dan simulasi ketahanan uang</p>
+                    </div>
+                </div>
+
+                <!-- Grid Utama: Form Input Kiri & Hasil Perhitungan Kanan -->
+                <div class="anggaran-layout-grid">
+
+                    <!-- KARTU FORM INPUT KALKULATOR ANGGARAN -->
+                    <div class="anggaran-form-card">
+                        <div class="table-card-header">
+                            <h3 class="table-card-title">🧮 Form Input Anggaran</h3>
+                        </div>
+
+                        <form action="/hitung-anggaran" method="post" class="anggaran-form">
+
+                            <div class="modal-form-group">
+                                <label for="uang_total" class="modal-label">Total Uang Bulanan / Mingguan (Rp)</label>
+                                <div class="nominal-input-wrapper">
+                                    <span class="nominal-prefix">Rp</span>
+                                    <input type="number" id="uang_total" name="uang_total" class="modal-input nominal-field" min="1000" value="{{ hasil.uang_total_input if sudah_hitung else '' }}" placeholder="Contoh: 1500000" required>
+                                </div>
+                            </div>
+
+                            <div class="modal-form-group">
+                                <label for="target_tabungan" class="modal-label">Target Tabungan yang Disisihkan (Rp)</label>
+                                <div class="nominal-input-wrapper">
+                                    <span class="nominal-prefix">Rp</span>
+                                    <input type="number" id="target_tabungan" name="target_tabungan" class="modal-input nominal-field" min="0" value="{{ hasil.target_tabungan_input if sudah_hitung else '' }}" placeholder="Contoh: 300000" required>
+                                </div>
+                            </div>
+
+                            <div class="modal-form-group">
+                                <label for="jumlah_hari" class="modal-label">Target Jumlah Hari Pemakaian (Hari)</label>
+                                <input type="number" id="jumlah_hari" name="jumlah_hari" class="modal-input" min="1" max="365" value="{{ hasil.jumlah_hari_input if sudah_hitung else '30' }}" placeholder="Contoh: 30" required>
+                            </div>
+
+                            <div class="modal-form-group">
+                                <label for="pengeluaran_harian" class="modal-label">Simulasi Rencana Jajan / Pengeluaran per Hari (Rp)</label>
+                                <div class="nominal-input-wrapper">
+                                    <span class="nominal-prefix">Rp</span>
+                                    <input type="number" id="pengeluaran_harian" name="pengeluaran_harian" class="modal-input nominal-field" min="1000" value="{{ hasil.pengeluaran_harian_input if sudah_hitung else '' }}" placeholder="Contoh: 40000" required>
+                                </div>
+                            </div>
+
+                            <div class="anggaran-btn-group">
+                                <button type="submit" class="btn-add-record btn-full-width">
+                                    <span>Hitung & Simulasikan Sekarang</span>
+                                </button>
+                                {% if sudah_hitung %}
+                                <a href="/hitung-anggaran" class="btn-reset-filter btn-full-width">Reset Angka</a>
+                                {% endif %}
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <!-- KARTU HASIL PERHITUNGAN ANGGARAN -->
+                    <div class="anggaran-result-wrapper">
+                        {% if sudah_hitung %}
+
+                            <!-- Banner Status Hasil Percabangan if-elif-else -->
+                            <div class="anggaran-status-banner {% if hasil.warna_status == 'hijau' %}status-aman{% else %}status-bahaya{% endif %}">
+                                <span class="status-banner-icon">{% if hasil.warna_status == 'hijau' %}✅{% else %}⚠️{% endif %}</span>
+                                <div>
+                                    <span class="status-banner-label">Status Simulasi Keuangan:</span>
+                                    <p class="status-banner-text">{{ hasil.status_anggaran }}</p>
+                                </div>
+                            </div>
+
+                            <!-- 3 Kartu Hasil Utama -->
+                            <div class="mini-summary-grid">
+                                <div class="mini-card">
+                                    <div class="mini-card-icon bg-purple-soft">💰</div>
+                                    <div class="mini-card-detail">
+                                        <span class="mini-card-label">Uang Siap Dipakai</span>
+                                        <span class="mini-card-value">Rp {{ hasil.uang_siap_pakai }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="mini-card">
+                                    <div class="mini-card-icon bg-green-soft">🛡️</div>
+                                    <div class="mini-card-detail">
+                                        <span class="mini-card-label">Batas Maksimal / Hari</span>
+                                        <span class="mini-card-value text-green">Rp {{ hasil.batas_harian }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="mini-card">
+                                    <div class="mini-card-icon bg-red-soft">⏳</div>
+                                    <div class="mini-card-detail">
+                                        <span class="mini-card-label">Uang Bertahan Selama</span>
+                                        <span class="mini-card-value text-purple">{{ hasil.hari_bertahan }} Hari</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kartu Rumus Pembagian 50% - 30% - 20% -->
+                            <div class="table-card rumus-card">
+                                <div class="table-card-header">
+                                    <h3 class="table-card-title">📊 Rekomendasi Pembagian Rumus 50% - 30% - 20%</h3>
+                                    <span class="table-badge-info">Dari Total Rp {{ hasil.uang_total }}</span>
+                                </div>
+                                <div class="rumus-grid">
+                                    <div class="rumus-box rumus-50">
+                                        <span class="rumus-percent">50% Kebutuhan Pokok</span>
+                                        <span class="rumus-amount">Rp {{ hasil.kebutuhan_50 }}</span>
+                                        <span class="rumus-desc">Makan, minum, transportasi & keperluan kuliah</span>
+                                    </div>
+                                    <div class="rumus-box rumus-30">
+                                        <span class="rumus-percent">30% Keinginan / Hiburan</span>
+                                        <span class="rumus-amount">Rp {{ hasil.keinginan_30 }}</span>
+                                        <span class="rumus-desc">Jajan tambahan, nongkrong, atau hobi</span>
+                                    </div>
+                                    <div class="rumus-box rumus-20">
+                                        <span class="rumus-percent">20% Tabungan Ideal</span>
+                                        <span class="rumus-amount">Rp {{ hasil.tabungan_20 }}</span>
+                                        <span class="rumus-desc">Dana darurat atau tabungan masa depan</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tabel Simulasi Pengurangan Saldo Harian -->
+                            <div class="table-card">
+                                <div class="table-card-header">
+                                    <h3 class="table-card-title">📅 Tabel Simulasi Hari (Pengeluaran Rp {{ hasil.pengeluaran_harian }} / Hari)</h3>
+                                    <span class="table-badge-info">Sisa Akhir: Rp {{ hasil.sisa_akhir }}</span>
+                                </div>
+
+                                <div class="table-responsive simulasi-scroll">
+                                    <table class="finance-table">
+                                        <thead>
+                                            <tr>
+                                                <th width="140">Hari Ke-</th>
+                                                <th>Pengeluaran Harian</th>
+                                                <th class="text-right">Sisa Uang Siap Pakai</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if riwayat_simulasi|length > 0 %}
+                                                {% for baris in riwayat_simulasi %}
+                                                <tr>
+                                                    <td class="td-date"><b>Hari ke-{{ baris.hari }}</b></td>
+                                                    <td class="text-red">- Rp {{ baris.keluar }}</td>
+                                                    <td class="td-nominal text-right text-green">Rp {{ baris.sisa }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr>
+                                                    <td colspan="3" class="empty-table-row">
+                                                        Uang siap pakai tidak cukup untuk pengeluaran harian Rp {{ hasil.pengeluaran_harian }}.
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        {% else %}
+                            <!-- Tampilan Awal Sebelum User Menghitung -->
+                            <div class="table-card anggaran-empty-card">
+                                <div class="empty-state-box">
+                                    <span class="empty-icon">🧮</span>
+                                    <p class="empty-title">Masukkan Data Anggaran di Sebelah Kiri</p>
+                                    <p class="empty-desc">
+                                        Isi <b>Total Uang</b>, <b>Target Tabungan</b>, <b>Jumlah Hari</b>, dan <b>Rencana Pengeluaran per Hari</b>, lalu klik tombol <b>Hitung & Simulasikan Sekarang</b> untuk melihat batas jajan harian, rumus 50/30/20, serta simulasi hari.
+                                    </p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="../static/script.js"></script>
+</body>
+</html>

@@ -205,6 +205,95 @@ def hapus_catatan(indeks):
     return redirect(url_for("catat_keuangan"))
 
 
+@app.route("/hitung-anggaran", methods=["GET", "POST"])
+def hitung_anggaran():
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    sudah_hitung = False
+    hasil = {}
+    riwayat_simulasi = []
+
+    if request.method == "POST":
+        sudah_hitung = True
+
+        # 1. Input Data dari Form
+        uang_total = int(request.form["uang_total"])
+        target_tabungan = int(request.form["target_tabungan"])
+        jumlah_hari = int(request.form["jumlah_hari"])
+        pengeluaran_harian = int(request.form["pengeluaran_harian"])
+
+        # 2. Perhitungan Operator Aritmatika
+        uang_siap_pakai = uang_total - target_tabungan
+        if uang_siap_pakai < 0:
+            uang_siap_pakai = 0
+
+        batas_harian = uang_siap_pakai // jumlah_hari
+
+        # Rumus Keuangan 50% Kebutuhan - 30% Keinginan - 20% Tabungan
+        kebutuhan_50 = int(uang_total * 0.50)
+        keinginan_30 = int(uang_total * 0.30)
+        tabungan_20 = int(uang_total * 0.20)
+
+        # 3. Simulasi Hari dengan Perulangan WHILE & BREAK
+        sisa_uang = uang_siap_pakai
+        hari_ke = 0
+
+        if pengeluaran_harian > 0:
+            while sisa_uang >= pengeluaran_harian:
+                hari_ke = hari_ke + 1
+                sisa_uang = sisa_uang - pengeluaran_harian
+
+                riwayat_simulasi.append({
+                    "hari": hari_ke,
+                    "keluar": "{:,}".format(pengeluaran_harian).replace(",", "."),
+                    "sisa": "{:,}".format(sisa_uang).replace(",", ".")
+                })
+
+                # Batasi maksimal 365 hari agar tidak infinite loop
+                if hari_ke >= 365:
+                    break
+
+        # 4. Seleksi Kondisi Status Anggaran dengan if elif else
+        if uang_total <= target_tabungan:
+            status_anggaran = "Target tabungan melebihi total uang"
+            warna_status = "merah"
+        elif hari_ke >= jumlah_hari:
+            status_anggaran = "Aman! Uang cukup untuk " + str(jumlah_hari) + " hari ke depan"
+            warna_status = "hijau"
+        else:
+            status_anggaran = "Boros! Uang akan habis di hari ke-" + str(hari_ke) + " (sebelum " + str(jumlah_hari) + " hari)"
+            warna_status = "merah"
+
+        hasil = {
+            "uang_total_input": uang_total,
+            "target_tabungan_input": target_tabungan,
+            "jumlah_hari_input": jumlah_hari,
+            "pengeluaran_harian_input": pengeluaran_harian,
+            "uang_total": "{:,}".format(uang_total).replace(",", "."),
+            "target_tabungan": "{:,}".format(target_tabungan).replace(",", "."),
+            "jumlah_hari": jumlah_hari,
+            "pengeluaran_harian": "{:,}".format(pengeluaran_harian).replace(",", "."),
+            "uang_siap_pakai": "{:,}".format(uang_siap_pakai).replace(",", "."),
+            "batas_harian": "{:,}".format(batas_harian).replace(",", "."),
+            "kebutuhan_50": "{:,}".format(kebutuhan_50).replace(",", "."),
+            "keinginan_30": "{:,}".format(keinginan_30).replace(",", "."),
+            "tabungan_20": "{:,}".format(tabungan_20).replace(",", "."),
+            "hari_bertahan": hari_ke,
+            "sisa_akhir": "{:,}".format(sisa_uang).replace(",", "."),
+            "status_anggaran": status_anggaran,
+            "warna_status": warna_status
+        }
+
+    return render_template(
+        "hitung_anggaran.html",
+        username=session["username"],
+        sudah_hitung=sudah_hitung,
+        hasil=hasil,
+        riwayat_simulasi=riwayat_simulasi
+    )
+
+
 @app.route("/logout")
 def logout():
     session.pop("username", None)
