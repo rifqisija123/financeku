@@ -91,17 +91,16 @@
 
             <!-- Area Konten Utama: Halaman Catat Keuangan -->
             <main class="content-area">
-
                 <!-- Header Halaman & Tombol Tambah Catatan -->
                 <div class="page-header-bar">
                     <div class="page-header-info">
                         <h2 class="page-title">Catatan Keuangan Harian</h2>
                         <p class="page-subtitle">Daftar lengkap riwayat uang masuk dan uang keluar setiap hari</p>
                     </div>
-                    <button type="button" class="btn-add-record" onclick="bukaModalTambah()">
+                    <a href="/tambah-catatan" class="btn-add-record">
                         <span class="btn-add-icon">＋</span>
                         <span>Tambah Catatan Keuangan</span>
-                    </button>
+                    </a>
                 </div>
 
                 <!-- 3 Kartu Ringkasan Mini -->
@@ -150,6 +149,60 @@
                                 <option value="{{ kat }}" {% if pilih_kategori == kat %}selected{% endif %}>{{ kat }}</option>
                                 {% endfor %}
                             </select>
+                        </div>
+
+                        <!-- Filter Rentang Tanggal -->
+                        <div class="filter-group date-range-wrapper" id="dateRangeWrapper">
+                            <label for="dateRangeDisplay">Filter Rentang Tanggal</label>
+                            <input type="hidden" name="tgl_mulai" id="tgl_mulai" value="{{ tgl_mulai if tgl_mulai else '' }}">
+                            <input type="hidden" name="tgl_selesai" id="tgl_selesai" value="{{ tgl_selesai if tgl_selesai else '' }}">
+
+                            <div class="date-range-trigger" id="dateRangeDisplay" onclick="toggleKalenderRentang()">
+                                <span id="dateRangeLabel">Pilih rentang tanggal...</span>
+                                <span class="date-range-icon">📅</span>
+                            </div>
+
+                            <!-- Popup Kalender Rentang Waktu -->
+                            <div class="daterange-popup" id="dateRangePopup">
+                                <div class="dr-header">
+                                    <button type="button" class="dr-nav-btn" onclick="geserBulanKalender(-1)">&#10094;</button>
+                                    <div class="dr-month-year">
+                                        <select id="drMonthSelect" class="dr-month-select" onchange="ubahBulanKalender()">
+                                            <option value="0">Januari</option>
+                                            <option value="1">Februari</option>
+                                            <option value="2">Maret</option>
+                                            <option value="3">April</option>
+                                            <option value="4">Mei</option>
+                                            <option value="5">Juni</option>
+                                            <option value="6">Juli</option>
+                                            <option value="7">Agustus</option>
+                                            <option value="8">September</option>
+                                            <option value="9">Oktober</option>
+                                            <option value="10">November</option>
+                                            <option value="11">Desember</option>
+                                        </select>
+                                        <input type="number" id="drYearInput" class="dr-year-input" value="2026" min="1990" max="2100" oninput="ubahTahunKalender()" onchange="ubahTahunKalender()" title="Klik untuk mengubah tahun">
+                                    </div>
+                                    <button type="button" class="dr-nav-btn" onclick="geserBulanKalender(1)">&#10095;</button>
+                                </div>
+
+                                <div class="dr-weekdays">
+                                    <span>Sen</span>
+                                    <span>Sel</span>
+                                    <span>Rab</span>
+                                    <span>Kam</span>
+                                    <span>Jum</span>
+                                    <span>Sab</span>
+                                    <span>Min</span>
+                                </div>
+
+                                <div class="dr-days-grid" id="drDaysGrid"></div>
+
+                                <div class="dr-footer">
+                                    <span class="dr-footer-hint" id="drFooterHint">Pilih rentang</span>
+                                    <button type="button" class="dr-reset-btn" onclick="resetRentangTanggal()">&#8635; Reset Tanggal</button>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="filter-group filter-search-group">
@@ -225,86 +278,7 @@
                         </table>
                     </div>
                 </div>
-
             </main>
-
-        </div>
-
-    </div>
-
-    <!-- MODAL POPUP FORM TAMBAH CATATAN KEUANGAN HARIAN -->
-    <div class="modal-backdrop" id="modalTambahCatatan">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div>
-                    <h3 class="modal-title">Tambah Catatan Keuangan</h3>
-                    <p class="modal-subtitle">Catat transaksi uang masuk atau uang keluar harian Anda</p>
-                </div>
-                <button type="button" class="modal-close-btn" onclick="tutupModalTambah()">&times;</button>
-            </div>
-
-            <form action="/tambah-catatan" method="post" class="modal-form">
-
-                <!-- Pilihan Jenis Transaksi -->
-                <div class="modal-form-group">
-                    <label class="modal-label">Jenis Transaksi</label>
-                    <div class="jenis-radio-group">
-                        <label class="jenis-radio-card radio-masuk">
-                            <input type="radio" name="jenis" value="Pemasukan" required>
-                            <span class="radio-card-content">
-                                <span class="radio-icon">⬆</span>
-                                <span>Uang Masuk (Pemasukan)</span>
-                            </span>
-                        </label>
-                        <label class="jenis-radio-card radio-keluar">
-                            <input type="radio" name="jenis" value="Pengeluaran" checked required>
-                            <span class="radio-card-content">
-                                <span class="radio-icon">⬇</span>
-                                <span>Uang Keluar (Pengeluaran)</span>
-                            </span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Tanggal & Kategori -->
-                <div class="modal-form-row">
-                    <div class="modal-form-group">
-                        <label for="input_tanggal" class="modal-label">Tanggal</label>
-                        <input type="date" id="input_tanggal" name="tanggal" class="modal-input" required>
-                    </div>
-
-                    <div class="modal-form-group">
-                        <label for="input_kategori" class="modal-label">Kategori</label>
-                        <select id="input_kategori" name="kategori" class="modal-select" required>
-                            {% for kat in kategori_keuangan %}
-                            <option value="{{ kat }}">{{ kat }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Nominal -->
-                <div class="modal-form-group">
-                    <label for="input_nominal" class="modal-label">Nominal Uang (Rp)</label>
-                    <div class="nominal-input-wrapper">
-                        <span class="nominal-prefix">Rp</span>
-                        <input type="number" id="input_nominal" name="nominal" class="modal-input nominal-field" min="1" placeholder="Contoh: 25000" required>
-                    </div>
-                </div>
-
-                <!-- Keterangan -->
-                <div class="modal-form-group">
-                    <label for="input_keterangan" class="modal-label">Keterangan Catatan</label>
-                    <input type="text" id="input_keterangan" name="keterangan" class="modal-input" placeholder="Contoh: Makan siang / Uang saku" required>
-                </div>
-
-                <!-- Tombol Simpan & Batal -->
-                <div class="modal-footer">
-                    <button type="button" class="btn-modal-cancel" onclick="tutupModalTambah()">Batal</button>
-                    <button type="submit" class="btn-modal-save">Simpan Catatan</button>
-                </div>
-
-            </form>
         </div>
     </div>
 

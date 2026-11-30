@@ -23,6 +23,9 @@ list_kategori = []
 list_nominal = []
 list_keterangan = []
 
+# List pilihan kategori (diambil dari Tuple KATEGORI_KEUANGAN agar bisa ditambah dengan .append)
+list_pilihan_kategori = list(KATEGORI_KEUANGAN)
+
 # 3. FUNGSI - Memecah program menjadi subrutin (Pertemuan 9)
 def cek_login(input_user, input_pass):
     """Fungsi untuk mengecek username dan password (Pertemuan 4 & 9)"""
@@ -61,6 +64,10 @@ def baca_csv():
             list_kategori.append(str(df["Kategori"][i]))
             list_nominal.append(int(df["Nominal"][i]))
             list_keterangan.append(str(df["Keterangan"][i]))
+
+            # Jika di CSV ada kategori baru yang belum ada di list_pilihan_kategori, tambahkan
+            if str(df["Kategori"][i]) not in list_pilihan_kategori:
+                list_pilihan_kategori.append(str(df["Kategori"][i]))
     except:
         # Jika file keuangan.csv belum ada, biarkan list tetap kosong
         pass
@@ -109,6 +116,8 @@ def catat_keuangan():
     # Mengambil input filter dari halaman web
     pilih_jenis = request.args.get("jenis", "Semua")
     pilih_kategori = request.args.get("kategori", "Semua")
+    tgl_mulai = request.args.get("tgl_mulai", "")
+    tgl_selesai = request.args.get("tgl_selesai", "")
     cari = request.args.get("q", "").lower()
 
     data_tampil = []
@@ -123,6 +132,12 @@ def catat_keuangan():
 
         # Filter berdasarkan Kategori
         if pilih_kategori != "Semua" and list_kategori[i] != pilih_kategori:
+            continue
+
+        # Filter berdasarkan Rentang Tanggal (Pertemuan 3 Hal. 29: Operator < dan >)
+        if tgl_mulai != "" and list_tanggal[i] < tgl_mulai:
+            continue
+        if tgl_selesai != "" and list_tanggal[i] > tgl_selesai:
             continue
 
         # Filter berdasarkan kata kunci pencarian
@@ -150,41 +165,63 @@ def catat_keuangan():
         "catat_keuangan.html",
         username=session["username"],
         jenis_transaksi=JENIS_TRANSAKSI,
-        kategori_keuangan=KATEGORI_KEUANGAN,
+        kategori_keuangan=list_pilihan_kategori,
         catatan_list=data_tampil,
         jumlah_data=len(data_tampil),
         total_masuk="{:,}".format(total_masuk).replace(",", "."),
         total_keluar="{:,}".format(total_keluar).replace(",", "."),
         pilih_jenis=pilih_jenis,
         pilih_kategori=pilih_kategori,
+        tgl_mulai=tgl_mulai,
+        tgl_selesai=tgl_selesai,
         cari=cari
     )
 
 
-@app.route("/tambah-catatan", methods=["POST"])
+@app.route("/tambah-catatan", methods=["GET", "POST"])
 def tambah_catatan():
     if "username" not in session:
         return redirect(url_for("login"))
 
-    baca_csv()
+    if request.method == "POST":
+        baca_csv()
 
-    # Mengambil data dari form input
-    tanggal = request.form["tanggal"]
-    jenis = request.form["jenis"]
-    kategori = request.form["kategori"]
-    nominal = int(request.form["nominal"])
-    keterangan = request.form["keterangan"]
+        # Mengambil data dari form input
+        tanggal = request.form["tanggal"]
+        jenis = request.form["jenis"]
+        kategori = request.form["kategori"]
+        nominal = int(request.form["nominal"])
+        keterangan = request.form["keterangan"]
 
-    # Menambahkan data baru ke dalam List dengan .append() (Pertemuan 6 Hal. 7)
-    list_tanggal.append(tanggal)
-    list_jenis.append(jenis)
-    list_kategori.append(kategori)
-    list_nominal.append(nominal)
-    list_keterangan.append(keterangan)
+        # Menambahkan data baru ke dalam List dengan .append()
+        list_tanggal.append(tanggal)
+        list_jenis.append(jenis)
+        list_kategori.append(kategori)
+        list_nominal.append(nominal)
+        list_keterangan.append(keterangan)
 
-    simpan_csv()
-    return redirect(url_for("catat_keuangan"))
+        simpan_csv()
+        return redirect(url_for("catat_keuangan"))
 
+    return render_template(
+        "tambah_catatan.html",
+        username=session["username"],
+        kategori_keuangan=list_pilihan_kategori
+    )
+
+
+@app.route("/tambah-kategori", methods=["POST"])
+def tambah_kategori():
+    if "username" not in session:
+        return {"status": "unauthorized"}, 401
+
+    kategori_baru = request.form.get("kategori_baru", "").strip()
+
+    # Cek dengan operator 'not in' agar kategori tidak ganda
+    if kategori_baru != "" and kategori_baru not in list_pilihan_kategori:
+        list_pilihan_kategori.append(kategori_baru)
+
+    return {"status": "ok", "kategori": kategori_baru}
 
 @app.route("/hapus-catatan/<int:indeks>", methods=["POST"])
 def hapus_catatan(indeks):
@@ -293,12 +330,10 @@ def hitung_anggaran():
         riwayat_simulasi=riwayat_simulasi
     )
 
-
 @app.route("/logout")
 def logout():
     session.pop("username", None)
     return redirect(url_for("login"))
-
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

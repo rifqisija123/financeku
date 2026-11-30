@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Catatan Keuangan - FinanceKu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+
+    <!-- Overlay untuk latar belakang saat sidebar mobile terbuka -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Container Utama Full Layar -->
+    <div class="app-container">
+
+        <!-- Bagian Header / Topbar Atas -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" aria-label="Buka Menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+
+                <div class="logo-box">◆</div>
+                <span class="logo-text">FINANCEKU</span>
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-profile">
+                    <div class="avatar">M</div>
+                    <div class="user-info">
+                        <span class="user-name">Mahasiswa</span>
+                        <span class="user-id">Bina Sarana Informatika</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Bagian Bawah Header: Sidebar + Area Konten -->
+        <div class="main-wrapper">
+
+            <!-- Sidebar Menu Kiri -->
+            <aside class="sidebar" id="appSidebar">
+                <div class="sidebar-header-mobile">
+                    <div class="brand-badge-mobile">
+                        <div class="logo-box">◆</div>
+                        <span class="logo-text">FINANCEKU</span>
+                    </div>
+                    <button type="button" class="sidebar-close-btn" onclick="toggleSidebar()" aria-label="Tutup Menu">&times;</button>
+                </div>
+
+                <!-- Daftar Menu Navigasi -->
+                <ul class="menu-list" id="sidebarMenu">
+                    <li class="menu-item">
+                        <a href="/dashboard" class="logout-link">
+                            <span class="menu-icon">🏠</span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="menu-item active">
+                        <a href="/catat-keuangan" class="logout-link">
+                            <span class="menu-icon">➕</span>
+                            <span class="menu-text">Catat Keuangan</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/hitung-anggaran" class="logout-link">
+                            <span class="menu-icon">🧮</span>
+                            <span class="menu-text">Hitung Anggaran</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-text">Laporan</span>
+                    </li>
+                </ul>
+
+                <!-- Menu Bagian Bawah Sidebar -->
+                <ul class="menu-list menu-bottom">
+                    <li class="menu-item">
+                        <a href="/logout" class="logout-link">
+                            <span class="menu-icon">🚪</span>
+                            <span class="menu-text">Log out</span>
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Area Konten Utama: Halaman Form Tambah Catatan Keuangan -->
+            <main class="content-area">
+
+                <!-- Header Halaman Form Tambah -->
+                <div class="page-header-bar">
+                    <div class="page-header-info">
+                        <h2 class="page-title">Tambah Catatan Keuangan</h2>
+                        <p class="page-subtitle">Isi formulir di bawah ini untuk mencatat uang masuk atau uang keluar harian Anda</p>
+                    </div>
+                </div>
+
+                <!-- Card Form Halaman Penuh -->
+                <div class="table-card fullpage-form-card">
+                    <div class="table-card-header">
+                        <h3 class="table-card-title">📝 Formulir Catatan Keuangan Harian</h3>
+                    </div>
+
+                    <form action="/tambah-catatan" method="post" class="fullpage-form">
+
+                        <!-- Pilihan Jenis Transaksi -->
+                        <div class="modal-form-group">
+                            <label class="modal-label">Jenis Transaksi</label>
+                            <div class="jenis-radio-group">
+                                <label class="jenis-radio-card radio-masuk">
+                                    <input type="radio" name="jenis" value="Pemasukan" required>
+                                    <span class="radio-card-content">
+                                        <span class="radio-icon">⬆</span>
+                                        <span>Uang Masuk (Pemasukan)</span>
+                                    </span>
+                                </label>
+                                <label class="jenis-radio-card radio-keluar">
+                                    <input type="radio" name="jenis" value="Pengeluaran" checked required>
+                                    <span class="radio-card-content">
+                                        <span class="radio-icon">⬇</span>
+                                        <span>Uang Keluar (Pengeluaran)</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Tanggal & Kategori -->
+                        <div class="modal-form-row">
+                            <div class="modal-form-group">
+                                <label for="input_tanggal" class="modal-label">Tanggal Transaksi</label>
+                                <input type="date" id="input_tanggal" name="tanggal" class="modal-input" required>
+                            </div>
+
+                            <div class="modal-form-group">
+                                <label for="input_kategori" class="modal-label">Kategori Keuangan</label>
+                                <div class="kategori-input-row">
+                                    <select id="input_kategori" name="kategori" class="modal-select" required>
+                                        {% for kat in kategori_keuangan %}
+                                        <option value="{{ kat }}">{{ kat }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="button" class="btn-plus-kategori" onclick="bukaModalKategori()" title="Tambah Kategori Baru">＋</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nominal -->
+                        <div class="modal-form-group">
+                            <label for="input_nominal" class="modal-label">Nominal Uang (Rp)</label>
+                            <div class="nominal-input-wrapper">
+                                <span class="nominal-prefix">Rp</span>
+                                <input type="number" id="input_nominal" name="nominal" class="modal-input nominal-field" min="1" placeholder="Contoh: 25000" required>
+                            </div>
+                        </div>
+
+                        <!-- Keterangan -->
+                        <div class="modal-form-group">
+                            <label for="input_keterangan" class="modal-label">Keterangan Catatan</label>
+                            <input type="text" id="input_keterangan" name="keterangan" class="modal-input" placeholder="Contoh: Makan siang ayam geprek / Uang saku bulanan" required>
+                        </div>
+
+                        <!-- Tombol Simpan & Batal -->
+                        <div class="fullpage-form-footer">
+                            <a href="/catat-keuangan" class="btn-modal-cancel" style="text-decoration: none; display: inline-flex; align-items: center;">Batal</a>
+                            <button type="submit" class="btn-modal-save">Simpan Catatan Keuangan</button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP TAMBAH KATEGORI KEUANGAN BARU -->
+    <div class="modal-backdrop" id="modalTambahKategori">
+        <div class="modal-card modal-card-small">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title">Tambah Kategori Baru</h3>
+                    <p class="modal-subtitle">Masukkan nama kategori keuangan yang ingin ditambahkan</p>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="tutupModalKategori()">&times;</button>
+            </div>
+
+            <form onsubmit="simpanKategoriBaru(event)" class="modal-form">
+                <div class="modal-form-group">
+                    <label for="input_kategori_baru" class="modal-label">Nama Kategori Keuangan</label>
+                    <input type="text" id="input_kategori_baru" class="modal-input" placeholder="Contoh: Cicilan / Sewa" required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" onclick="tutupModalKategori()">Batal</button>
+                    <button type="submit" class="btn-modal-save">Tambah Kategori</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="../static/script.js"></script>
+</body>
+</html>

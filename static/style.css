@@ -1,4 +1,3 @@
-/* Reset dasar */
 * {
     margin: 0;
     padding: 0;
@@ -621,7 +620,7 @@ body {
         display: flex;
     }
 
-    /* Sidebar berubah jadi Drawer Geser (Off-canvas) */
+    /* Sidebar berubah jadi Drawer Geser */
     .sidebar {
         position: fixed;
         top: 0;
@@ -701,7 +700,6 @@ body {
         padding: 12px;
     }
 }
-
 
 /* HALAMAN CATAT KEUANGAN & RIWAYAT HARIAN */
 .page-section {
@@ -1431,7 +1429,6 @@ body {
     }
 }
 
-
 /* HALAMAN HITUNG ANGGARAN (KALKULATOR & SIMULASI HARI) */
 .anggaran-layout-grid {
     display: grid;
@@ -1582,4 +1579,294 @@ body {
     .rumus-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* FILTER RENTANG TANGGAL */
+.date-range-wrapper {
+    position: relative;
+    min-width: 210px;
+}
+
+.date-range-trigger {
+    height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #e2e8f0;
+    background-color: #f8fafc;
+    font-size: 13px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+}
+
+.date-range-trigger:hover {
+    border-color: #cbd5e1;
+    background-color: #ffffff;
+}
+
+#dateRangeLabel.has-value {
+    color: #0e7490;
+    font-weight: 700;
+}
+
+.date-range-icon {
+    font-size: 14px;
+}
+
+.daterange-popup {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 295px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    border: 1px solid #e2e8f0;
+    padding: 14px;
+    z-index: 500;
+    user-select: none;
+}
+
+.daterange-popup.show {
+    display: block;
+    animation: fadeInPage 0.18s ease-out;
+}
+
+.dr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.dr-nav-btn {
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    color: #64748b;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dr-nav-btn:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.dr-month-year {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dr-month-select {
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+    outline: none;
+}
+
+.dr-year-text,
+.dr-year-input {
+    font-size: 15px;
+    font-weight: 600;
+    color: #334155;
+    width: 64px;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 6px;
+    padding: 2px 4px;
+    outline: none;
+    cursor: text;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.dr-year-input:hover,
+.dr-year-input:focus {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+}
+
+.dr-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.dr-weekdays span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 4px 0;
+}
+
+.dr-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 4px;
+    text-align: center;
+}
+
+.dr-day {
+    height: 36px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.dr-day:hover:not(.dr-day-muted):not(.dr-day-start):not(.dr-day-end) {
+    background-color: #f1f5f9;
+    border-radius: 50%;
+}
+
+.dr-day-muted {
+    color: #cbd5e1;
+    cursor: default;
+}
+
+.dr-day-today {
+    border: 1.5px solid #94a3b8;
+    border-radius: 50%;
+}
+
+.dr-day-in-range {
+    background-color: #dff3f4;
+    color: #0e7490;
+    border-radius: 0;
+}
+
+.dr-day-start {
+    background-color: #0e7490 !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    border-radius: 18px 0 0 18px;
+    border: none;
+}
+
+.dr-day-end {
+    background-color: #0e7490 !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    border-radius: 0 18px 18px 0;
+    border: none;
+}
+
+.dr-day-start.dr-day-end {
+    border-radius: 18px;
+}
+
+.dr-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.dr-footer-hint {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.dr-reset-btn {
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.dr-reset-btn:hover {
+    background-color: #f1f5f9;
+    color: #0e7490;
+}
+
+/* FORM TAMBAH CATATAN KEUANGAN FULL PAGE CONTENT */
+.fullpage-form-card {
+    width: 100%;
+}
+
+.fullpage-form {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.fullpage-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.btn-add-record {
+    text-decoration: none;
+}
+
+
+/* TOMBOL + & MODAL TAMBAH KATEGORI BARU */
+.kategori-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-plus-kategori {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    border: 1.5px solid #dcd6f7;
+    background-color: #f3f0ff;
+    color: #5b4efc;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-plus-kategori:hover {
+    background-color: #5b4efc;
+    border-color: #5b4efc;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(91, 78, 252, 0.25);
+}
+
+.modal-card-small {
+    max-width: 430px;
 }
