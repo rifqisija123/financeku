@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Keuangan - FinanceKu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+
+    <!-- Overlay untuk latar belakang saat sidebar mobile terbuka -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Container Utama Full Layar -->
+    <div class="app-container">
+
+        <!-- Bagian Header / Topbar Atas -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" aria-label="Buka Menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+
+                <div class="logo-box">◆</div>
+                <span class="logo-text">FINANCEKU</span>
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-profile">
+                    <div class="avatar">M</div>
+                    <div class="user-info">
+                        <span class="user-name">Mahasiswa</span>
+                        <span class="user-id">Bina Sarana Informatika</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Bagian Bawah Header: Sidebar + Area Konten -->
+        <div class="main-wrapper">
+
+            <!-- Sidebar Menu Kiri -->
+            <aside class="sidebar" id="appSidebar">
+                <div class="sidebar-header-mobile">
+                    <div class="brand-badge-mobile">
+                        <div class="logo-box">◆</div>
+                        <span class="logo-text">FINANCEKU</span>
+                    </div>
+                    <button type="button" class="sidebar-close-btn" onclick="toggleSidebar()" aria-label="Tutup Menu">&times;</button>
+                </div>
+
+                <!-- Daftar Menu Navigasi -->
+                <ul class="menu-list" id="sidebarMenu">
+                    <li class="menu-item">
+                        <a href="/dashboard" class="logout-link">
+                            <span class="menu-icon">🏠</span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/catat-keuangan" class="logout-link">
+                            <span class="menu-icon">➕</span>
+                            <span class="menu-text">Catat Keuangan</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/hitung-anggaran" class="logout-link">
+                            <span class="menu-icon">🧮</span>
+                            <span class="menu-text">Hitung Anggaran</span>
+                        </a>
+                    </li>
+                    <li class="menu-item active">
+                        <a href="/laporan" class="logout-link">
+                            <span class="menu-icon">📊</span>
+                            <span class="menu-text">Laporan</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Menu Bagian Bawah Sidebar -->
+                <ul class="menu-list menu-bottom">
+                    <li class="menu-item">
+                        <a href="/logout" class="logout-link">
+                            <span class="menu-icon">🚪</span>
+                            <span class="menu-text">Log out</span>
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Area Konten Utama: Halaman Laporan Keuangan Pandas -->
+            <main class="content-area">
+
+                <!-- Header Halaman & Tombol Download CSV -->
+                <div class="page-header-bar">
+                    <div class="page-header-info">
+                        <h2 class="page-title">Laporan Keuangan (Pandas)</h2>
+                        <p class="page-subtitle">Ringkasan statistik keuangan, rekap per jenis/kategori, dan tabel laporan lengkap</p>
+                    </div>
+                    <a href="/download-csv" class="btn-download-csv">
+                        <span>⬇</span>
+                        <span>Download Laporan CSV</span>
+                    </a>
+                </div>
+
+                {% if ada_data %}
+                    <!-- 3 KARTU RINGKASAN STATISTIK KEUANGAN -->
+                    <div class="laporan-stat-grid">
+                        <div class="stat-report-card">
+                            <div class="stat-report-top">
+                                <span class="stat-report-label">Rata-rata Pengeluaran Harian</span>
+                                <span class="stat-report-icon bg-purple-soft">📆</span>
+                            </div>
+                            <span class="stat-report-value text-purple">Rp {{ statistik.rata_harian }}</span>
+                            <span class="stat-report-note">Dihitung dari {{ statistik.jumlah_hari_keluar }} hari pengeluaran</span>
+                        </div>
+
+                        <div class="stat-report-card">
+                            <div class="stat-report-top">
+                                <span class="stat-report-label">Transaksi Terbesar (Max)</span>
+                                <span class="stat-report-icon bg-green-soft">⬆</span>
+                            </div>
+                            <span class="stat-report-value text-green">Rp {{ statistik.max_nominal }}</span>
+                            <span class="stat-report-note">{{ statistik.max_jenis }} • {{ statistik.max_info }}</span>
+                        </div>
+
+                        <div class="stat-report-card">
+                            <div class="stat-report-top">
+                                <span class="stat-report-label">Transaksi Terkecil (Min)</span>
+                                <span class="stat-report-icon bg-red-soft">⬇</span>
+                            </div>
+                            <span class="stat-report-value text-red">Rp {{ statistik.min_nominal }}</span>
+                            <span class="stat-report-note">{{ statistik.min_jenis }} • {{ statistik.min_info }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 2 TABEL REKAP: PER JENIS & PER KATEGORI -->
+                    <div class="laporan-rekap-grid">
+
+                        <!-- Rekap Total per Jenis -->
+                        <div class="table-card">
+                            <div class="table-card-header">
+                                <h3 class="table-card-title">📌 Rekap Total per Jenis</h3>
+                                <span class="table-badge-info">Saldo: Rp {{ statistik.saldo_akhir }}</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="finance-table compact-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Jenis Transaksi</th>
+                                            <th class="text-center">Jumlah</th>
+                                            <th class="text-right">Total Nominal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in rekap_jenis %}
+                                        <tr>
+                                            <td>
+                                                {% if item.jenis == 'Pemasukan' %}
+                                                <span class="badge-jenis badge-masuk">⬆ Pemasukan</span>
+                                                {% else %}
+                                                <span class="badge-jenis badge-keluar">⬇ Pengeluaran</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-center">{{ item.jumlah }} Kali</td>
+                                            <td class="td-nominal text-right {% if item.jenis == 'Pemasukan' %}text-green{% else %}text-red{% endif %}">
+                                                Rp {{ item.total }}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Rekap Total per Kategori -->
+                        <div class="table-card">
+                            <div class="table-card-header">
+                                <h3 class="table-card-title">🏷️ Rekap Total per Kategori</h3>
+                                <span class="table-badge-info">{{ rekap_kategori|length }} Kategori Aktif</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="finance-table compact-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Kategori Keuangan</th>
+                                            <th class="text-center">Jumlah</th>
+                                            <th class="text-right">Total Nominal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in rekap_kategori %}
+                                        <tr>
+                                            <td><span class="badge-kategori">{{ item.kategori }}</span></td>
+                                            <td class="text-center">{{ item.jumlah }} Kali</td>
+                                            <td class="td-nominal text-right">Rp {{ item.total }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TABEL LAPORAN LENGKAP PANDAS DATAFRAME -->
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <h3 class="table-card-title">📑 Tabel Laporan Lengkap (Pandas DataFrame)</h3>
+                            <span class="table-badge-info">Total {{ statistik.total_transaksi }} Baris Data</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="finance-table">
+                                <thead>
+                                    <tr>
+                                        <th width="55">No</th>
+                                        <th width="135">Tanggal</th>
+                                        <th width="150">Jenis</th>
+                                        <th width="180">Kategori</th>
+                                        <th>Keterangan</th>
+                                        <th width="170" class="text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in tabel_laporan %}
+                                    <tr>
+                                        <td class="td-no">{{ item.no }}</td>
+                                        <td class="td-date">📅 {{ item.tanggal }}</td>
+                                        <td>
+                                            {% if item.jenis == 'Pemasukan' %}
+                                            <span class="badge-jenis badge-masuk">⬆ Pemasukan</span>
+                                            {% else %}
+                                            <span class="badge-jenis badge-keluar">⬇ Pengeluaran</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="badge-kategori">{{ item.kategori }}</span></td>
+                                        <td class="td-ket">{{ item.keterangan }}</td>
+                                        <td class="td-nominal text-right {% if item.jenis == 'Pemasukan' %}text-green{% else %}text-red{% endif %}">
+                                            {% if item.jenis == 'Pemasukan' %}+ {% else %}- {% endif %}Rp {{ item.nominal }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <!-- Tampilan Jika Belum Ada Data Keuangan -->
+                    <div class="table-card anggaran-empty-card">
+                        <div class="empty-state-box">
+                            <span class="empty-icon">📊</span>
+                            <p class="empty-title">Belum Ada Data untuk Laporan Keuangan</p>
+                            <p class="empty-desc">Tambahkan catatan pemasukan atau pengeluaran terlebih dahulu di menu <b>Catat Keuangan</b> agar laporan dan statistik Pandas muncul di sini.</p>
+                            <br>
+                            <a href="/tambah-catatan" class="btn-add-record">
+                                <span class="btn-add-icon">＋</span>
+                                <span>Tambah Catatan Pertama</span>
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="../static/script.js"></script>
+</body>
+</html>

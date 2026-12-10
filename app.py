@@ -1,11 +1,11 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, send_file
 import pandas as pd
 
 app = Flask(__name__)
 app.secret_key = "rahasia_semester_1"
 
 # 1. TUPLE - Untuk data tetap yang tidak berubah (Pertemuan 6)
-AKUN_USER = ("faridngentod", "zaki123")
+AKUN_USER = ("faridzaki", "zaki123")
 JENIS_TRANSAKSI = ("Pemasukan", "Pengeluaran")
 KATEGORI_KEUANGAN = (
     "Gaji / Uang Saku",
@@ -329,6 +329,124 @@ def hitung_anggaran():
         hasil=hasil,
         riwayat_simulasi=riwayat_simulasi
     )
+
+
+@app.route("/laporan")
+def laporan():
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    baca_csv()
+
+    # Membentuk Pandas DataFrame dari List
+    data_keuangan = {
+        "Tanggal": list_tanggal,
+        "Jenis": list_jenis,
+        "Kategori": list_kategori,
+        "Nominal": list_nominal,
+        "Keterangan": list_keterangan
+    }
+    df = pd.DataFrame(data_keuangan)
+
+    ada_data = len(df) > 0
+    statistik = {}
+    rekap_jenis = []
+    rekap_kategori = []
+    tabel_laporan = []
+
+    if ada_data:
+        # 1. Rata-rata pengeluaran harian menggunakan Pandas
+        df_keluar = df[df["Jenis"] == "Pengeluaran"]
+        if len(df_keluar) > 0:
+            pengeluaran_per_hari = df_keluar.groupby("Tanggal")["Nominal"].sum()
+            rata_keluar_harian = int(pengeluaran_per_hari.mean())
+            jumlah_hari_keluar = len(pengeluaran_per_hari)
+        else:
+            rata_keluar_harian = 0
+            jumlah_hari_keluar = 0
+
+        # 2. Transaksi terbesar (max) & terkecil (min)
+        nilai_max = int(df["Nominal"].max())
+        nilai_min = int(df["Nominal"].min())
+
+        baris_max = df[df["Nominal"] == nilai_max].iloc[0]
+        baris_min = df[df["Nominal"] == nilai_min].iloc[0]
+
+        # 3. Rekap total per Jenis (Pemasukan & Pengeluaran)
+        total_masuk = 0
+        total_keluar = 0
+        for jenis_item in JENIS_TRANSAKSI:
+            df_per_jenis = df[df["Jenis"] == jenis_item]
+            jml_trx = len(df_per_jenis)
+            tot_nom = int(df_per_jenis["Nominal"].sum())
+
+            if jenis_item == "Pemasukan":
+                total_masuk = tot_nom
+            else:
+                total_keluar = tot_nom
+
+            rekap_jenis.append({
+                "jenis": jenis_item,
+                "jumlah": jml_trx,
+                "total": "{:,}".format(tot_nom).replace(",", ".")
+            })
+
+        # 4. Rekap total per Kategori menggunakan Pandas groupby
+        grup_kategori = df.groupby("Kategori")["Nominal"].agg(["count", "sum"])
+        for nama_kat in grup_kategori.index:
+            rekap_kategori.append({
+                "kategori": nama_kat,
+                "jumlah": int(grup_kategori.loc[nama_kat, "count"]),
+                "total": "{:,}".format(int(grup_kategori.loc[nama_kat, "sum"])).replace(",", ".")
+            })
+
+        # 5. Menyiapkan Tabel Laporan Lengkap dari DataFrame Pandas
+        for i in range(len(df)):
+            tabel_laporan.append({
+                "no": i + 1,
+                "tanggal": df["Tanggal"][i],
+                "jenis": df["Jenis"][i],
+                "kategori": df["Kategori"][i],
+                "nominal": "{:,}".format(int(df["Nominal"][i])).replace(",", "."),
+                "keterangan": df["Keterangan"][i]
+            })
+
+        saldo_akhir = total_masuk - total_keluar
+
+        statistik = {
+            "rata_harian": "{:,}".format(rata_keluar_harian).replace(",", "."),
+            "jumlah_hari_keluar": jumlah_hari_keluar,
+            "max_nominal": "{:,}".format(nilai_max).replace(",", "."),
+            "max_info": str(baris_max["Kategori"]) + " - " + str(baris_max["Keterangan"]),
+            "max_jenis": str(baris_max["Jenis"]),
+            "min_nominal": "{:,}".format(nilai_min).replace(",", "."),
+            "min_info": str(baris_min["Kategori"]) + " - " + str(baris_min["Keterangan"]),
+            "min_jenis": str(baris_min["Jenis"]),
+            "total_transaksi": len(df),
+            "saldo_akhir": "{:,}".format(saldo_akhir).replace(",", "."),
+            "saldo_angka": saldo_akhir
+        }
+
+    return render_template(
+        "laporan.html",
+        username=session["username"],
+        ada_data=ada_data,
+        statistik=statistik,
+        rekap_jenis=rekap_jenis,
+        rekap_kategori=rekap_kategori,
+        tabel_laporan=tabel_laporan
+    )
+
+
+@app.route("/download-csv")
+def download_csv():
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    baca_csv()
+    simpan_csv()
+    return send_file("keuangan.csv", as_attachment=True, download_name="laporan_keuangan.csv")
+
 
 @app.route("/logout")
 def logout():
