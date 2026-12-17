@@ -267,6 +267,90 @@ def menu_tambah_catatan():
     print("Catatan keuangan berhasil disimpan!")
 
 
+def menu_edit_catatan():
+    """Mengubah anggota List catatan keuangan berdasarkan indeks"""
+    baca_csv()
+
+    print("=======================================================")
+    print("               EDIT CATATAN KEUANGAN                   ")
+    print("=======================================================")
+
+    if len(list_tanggal) == 0:
+        print("Belum ada data catatan untuk diedit.")
+        return
+
+    # Tampilkan daftar catatan beserta nomornya
+    for i in range(len(list_tanggal)):
+        print(
+            str(i + 1) + ". [" + list_tanggal[i] + "] "
+            + list_jenis[i] + " | " + list_kategori[i]
+            + " | " + format_rupiah(list_nominal[i])
+            + " | " + list_keterangan[i]
+        )
+
+    try:
+        nomor = int(input("Masukkan nomor catatan keuangan yang ingin diedit (0 untuk batal) : "))
+    except:
+        print("Input harus berupa angka!")
+        return
+
+    if nomor == 0:
+        print("Edit dibatalkan.")
+        return
+
+    indeks = nomor - 1
+    if indeks >= 0 and indeks < len(list_tanggal):
+        print("--- Kosongkan / tekan Enter jika tidak ingin mengubah bagian tersebut ---")
+
+        # 1. Edit Tanggal
+        print("Tanggal lama    :", list_tanggal[indeks])
+        tgl_baru = input("Tanggal baru    : ")
+        if tgl_baru != "":
+            list_tanggal[indeks] = tgl_baru
+
+        # 2. Edit Jenis Transaksi
+        print("Jenis lama      :", list_jenis[indeks])
+        print("  1.", JENIS_TRANSAKSI[0], "| 2.", JENIS_TRANSAKSI[1])
+        jns_baru = input("Jenis baru [1/2]: ")
+        if jns_baru == "1":
+            list_jenis[indeks] = JENIS_TRANSAKSI[0]
+        elif jns_baru == "2":
+            list_jenis[indeks] = JENIS_TRANSAKSI[1]
+
+        # 3. Edit Kategori
+        print("Kategori lama   :", list_kategori[indeks])
+        for k in range(len(list_pilihan_kategori)):
+            print("  " + str(k + 1) + ". " + list_pilihan_kategori[k])
+        kat_baru = input("Nomor kategori baru : ")
+        if kat_baru != "":
+            try:
+                idx_k = int(kat_baru) - 1
+                if idx_k >= 0 and idx_k < len(list_pilihan_kategori):
+                    list_kategori[indeks] = list_pilihan_kategori[idx_k]
+            except:
+                print("Nomor kategori tidak valid, kategori tetap pakai data lama.")
+
+        # 4. Edit Nominal
+        print("Nominal lama    :", format_rupiah(list_nominal[indeks]))
+        nom_baru = input("Nominal baru    : ")
+        if nom_baru != "":
+            try:
+                list_nominal[indeks] = int(nom_baru)
+            except:
+                print("Nominal harus angka, nominal tetap pakai data lama.")
+
+        # 5. Edit Keterangan
+        print("Keterangan lama :", list_keterangan[indeks])
+        ket_baru = input("Keterangan baru : ")
+        if ket_baru != "":
+            list_keterangan[indeks] = ket_baru
+
+        simpan_csv()
+        print("Catatan keuangan nomor", nomor, "berhasil diubah!")
+    else:
+        print("Nomor catatan tidak ditemukan.")
+
+
 def menu_hapus_catatan():
     """Menghapus catatan keuangan dari List menggunakan .pop()"""
     baca_csv()
@@ -523,13 +607,14 @@ def main():
         print("  1. Lihat & Filter Catatan Keuangan")
         print("  2. Tambah Catatan Keuangan")
         print("  3. Tambah Kategori Keuangan")
-        print("  4. Hapus Catatan Keuangan")
-        print("  5. Hitung Anggaran & Simulasi Harian")
-        print("  6. Laporan Keuangan")
-        print("  7. Logout / Keluar Program")
+        print("  4. Edit Catatan Keuangan")
+        print("  5. Hapus Catatan Keuangan")
+        print("  6. Hitung Anggaran & Simulasi Harian")
+        print("  7. Laporan Keuangan")
+        print("  8. Logout / Keluar Program")
         print("=======================================================")
 
-        pilihan = input("Pilih Menu [1-7] : ")
+        pilihan = input("Pilih Menu [1-8] : ")
 
         if pilihan == "1":
             menu_lihat_catatan()
@@ -538,16 +623,18 @@ def main():
         elif pilihan == "3":
             menu_tambah_kategori()
         elif pilihan == "4":
-            menu_hapus_catatan()
+            menu_edit_catatan()
         elif pilihan == "5":
-            menu_hitung_anggaran()
+            menu_hapus_catatan()
         elif pilihan == "6":
-            menu_laporan_pandas()
+            menu_hitung_anggaran()
         elif pilihan == "7":
+            menu_laporan_pandas()
+        elif pilihan == "8":
             print("Anda telah logout. Terima kasih telah menggunakan FinanceKu!")
             break
         else:
-            print("Pilihan tidak valid! Silakan masukkan angka 1 sampai 7.")
+            print("Pilihan tidak valid! Silakan masukkan angka 1 sampai 8.")
 
 # Memanggil fungsi utama
 main()
